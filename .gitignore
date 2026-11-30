@@ -1,1 +1,22 @@
 docs/
+CLAUDE.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data
+data/
+*.csv
+*.zip
+kaggle.json
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# macOS
+.DS_Store
