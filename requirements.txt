@@ -1,0 +1,7 @@
+# Python 3.11+
+kaggle==2.2.5
+psycopg[binary]==3.3.9
+pytest==9.2.0
+python-dotenv==1.2.4
+# Imported by kaggle 2.2.5 but not declared as its dependency
+six==1.17.0
