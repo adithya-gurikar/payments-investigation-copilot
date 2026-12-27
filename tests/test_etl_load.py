@@ -1,16 +1,30 @@
-"""Loading tests. Everything is rolled back, so the warehouse stays empty."""
+"""Loading tests. Everything is rolled back.
+
+The real dataset may be loaded, so every query is limited to the rows made here.
+"""
 
 from scripts.etl.load import (MerchantKeys, load_chunk, reconcile,
                               finish_batch, start_batch)
-from scripts.etl.transform import process_chunk
-from tests.etl_rows import raw_row
+from scripts.etl.transform import customer_key, process_chunk
+from tests.etl_rows import CARD, raw_row
 
 SALT = "test-salt"
 
 
-def count(connection, table, where="true"):
+# Which rows of each table belong to these tests.
+OWN_ROWS = {
+    "fact_transaction": "source_trans_num IN ('etl-1', 'etl-2', 'etl-3')",
+    "dim_customer": f"customer_key = '{customer_key(CARD, SALT)}'",
+    "dim_merchant": "merchant_name IN ('Acme, Smith and Sons', 'Other Shop')",
+    "dim_date": "date_key = 20190305",
+    "quarantine_transaction": "raw_row->>'trans_num' = 'etl-3'",
+}
+
+
+def count(connection, table):
     return connection.execute(
-        f"SELECT count(*) FROM warehouse.{table} WHERE {where}").fetchone()[0]
+        f"SELECT count(*) FROM warehouse.{table} WHERE {OWN_ROWS[table]}"
+    ).fetchone()[0]
 
 
 def run_load(connection, raw_rows):
@@ -75,9 +89,11 @@ def test_stored_rows_hold_no_personal_data(connect):
     run_load(connection, RAW)
 
     quarantined = connection.execute(
-        "SELECT raw_row::text FROM warehouse.quarantine_transaction").fetchone()[0]
+        "SELECT raw_row::text FROM warehouse.quarantine_transaction "
+        f"WHERE {OWN_ROWS['quarantine_transaction']}").fetchone()[0]
     customers = connection.execute(
-        "SELECT dim_customer::text FROM warehouse.dim_customer").fetchone()[0]
+        "SELECT dim_customer::text FROM warehouse.dim_customer "
+        f"WHERE {OWN_ROWS['dim_customer']}").fetchone()[0]
 
     for text in (quarantined, customers):
         for secret in ("4000111122223333", "Alice", "Example", "1 Test Street",
