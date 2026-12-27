@@ -2,29 +2,48 @@
 
 An AI agent that helps investigate suspicious card transactions. It connects through MCP servers to a PostgreSQL data warehouse and a fraud-scoring model, with safeguards such as read-only access, data masking, human approval for actions and an audit log. Project in progress.
 
+![System architecture](docs/images/architecture.png)
+
+This is an educational demo on simulated data, not a production fraud system.
+
+## Status
+
+The database, access roles and ETL are built. The fraud model, MCP servers, agent
+and evaluation are planned. See the [roadmap](planning/ROADMAP.md).
+
+## Setup
+
+Needs Docker, Python 3.12 and a Kaggle API token.
+
+```sh
+make setup
+cp .env.example .env    # then replace every "change-me" and add the Kaggle token
+make up                 # start PostgreSQL
+make download           # fetch the dataset
+make etl                # load the warehouse
+```
+
+## Layout
+
+```text
 payments-investigation-copilot/
-├── README.md
-├── CLAUDE.md                  # instructions Claude Code reads every session
-├── .gitignore
-├── .env.example               # placeholders only; real .env is git-ignored
-├── docker-compose.yml         # Postgres
-├── Makefile                   # make up / etl / test shortcuts
-├── requirements.txt
-├── docs/
-│   ├── PROJECT_GUIDE.md       # the Markdown guide
-│   ├── images/                # architecture.png, sequence.png
-│   └── Payments_Investigation_Copilot_Project_Guide.pdf
-├── data/                      # git-ignored (raw CSVs)
-├── scripts/                   # download_data.py, inspect_data.py
+├── planning/              # roadmap and one plan per step
+├── docs/images/           # diagrams
+├── docker-compose.yml     # PostgreSQL
+├── Makefile               # shortcuts for setup, database, ETL and tests
+├── scripts/
+│   ├── download_data.py
+│   ├── inspect_data.py
+│   └── etl/               # extract, clean, validate, transform, load, export
 ├── sql/
-│   ├── init/                  # 01_schema.sql, 02_views.sql, 03_roles.sh
-│   └── analytics/             # example queries
-├── etl/                       # extract, clean, validate, load
-├── model/                     # features, training, evaluation, SHAP
-├── mcp_servers/
-│   ├── warehouse_mcp/
-│   └── scoring_mcp/
-├── governance/                # SQL validator, masking, audit, approvals
-├── agent/                     # the investigation agent
-├── eval/                      # test cases, injection suite, grader
-└── tests/
+│   ├── init/              # schema, masked views, roles
+│   └── analytics/         # planned: example queries
+├── tests/
+├── model/                 # planned: features, training, evaluation, SHAP
+├── mcp_servers/           # planned: warehouse_mcp, scoring_mcp
+├── governance/            # planned: SQL validator, masking, audit, approvals
+├── agent/                 # planned: the investigation agent
+└── eval/                  # planned: test cases, injection suite, grader
+```
+
+`data/` is created locally and never committed.

@@ -1,5 +1,11 @@
-docs/
+# Local-only guide; the images are used by the README
+docs/*
+!docs/images/
 CLAUDE.md
+
+# Personal Claude Code settings
+.claude/settings.local.json
+.claude/skills
 
 # Secrets
 .env
