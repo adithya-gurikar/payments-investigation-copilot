@@ -47,3 +47,9 @@ payments-investigation-copilot/
 ```
 
 `data/` is created locally and never committed.
+
+## License
+
+The code is under the [MIT License](LICENSE). The dataset is not included or
+covered by it; see its
+[Kaggle page](https://www.kaggle.com/datasets/kartik2112/fraud-detection) for terms.
